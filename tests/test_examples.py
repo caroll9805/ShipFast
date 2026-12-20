@@ -15,3 +15,4 @@ def test_datetime():
 def test_phone_and_weight():
     assert normalize_phone("90-123-45-67") == "+998901234567"
     assert parse_weight("1500g") == 1.5
+    
