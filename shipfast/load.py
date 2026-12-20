@@ -1,4 +1,6 @@
 from __future__ import annotations
+
+import pandas as pd
 import psycopg  # noqa: F401
 
 DDL = """
@@ -35,7 +37,8 @@ def load_shipments(clean, dsn: str) -> None:
           currency = EXCLUDED.currency, status = EXCLUDED.status, updated_at = EXCLUDED.updated_at
         WHERE EXCLUDED.updated_at > shipfast.shipments.updated_at
     """
-    records = [{key: (None if value != value else value) for key, value in row.items()}
+    # psycopg expects Python None for missing values, not pandas NaN/NaT/NA.
+    records = [{key: (None if pd.isna(value) else value) for key, value in row.items()}
                for row in clean[columns].to_dict("records")]
     with psycopg.connect(dsn) as conn:
         with conn.cursor() as cur:

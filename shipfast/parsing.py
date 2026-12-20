@@ -70,7 +70,8 @@ def parse_datetime(value) -> dt.datetime | None:
     try:
         if re.fullmatch(r"\d{9,11}", s):
             return dt.datetime.fromtimestamp(int(s), tz=dt.timezone.utc).astimezone(_TASHKENT).replace(tzinfo=None)
-        if s.endswith("Z") or re.search(r"[+-]\d\d:\d\d$", s):
+        timezone_pattern = r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(?::\d{2})?(?:Z|[+-]\d{2}:\d{2})"
+        if re.fullmatch(timezone_pattern, s):
             parsed = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
             return parsed.astimezone(_TASHKENT).replace(tzinfo=None)
         formats = (
