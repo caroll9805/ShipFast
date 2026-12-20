@@ -10,7 +10,6 @@ from .events import delivery_metrics, read_events
 from .load import load_shipments
 from .report import REPORT_COLUMNS, carrier_report
 
-
 def _write_csv(frame, path, formatters):
     output = frame.copy()
     for column, formatter in formatters.items():
