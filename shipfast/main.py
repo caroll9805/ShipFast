@@ -59,6 +59,5 @@ def main(argv=None) -> int:
     (out_dir / "summary.json").write_text(json.dumps(summary, separators=(",", ":")), encoding="utf-8")
     return 0
 
-
 if __name__ == "__main__":
     sys.exit(main())
