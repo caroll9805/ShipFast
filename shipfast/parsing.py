@@ -73,10 +73,21 @@ def parse_datetime(value) -> dt.datetime | None:
         if s.endswith("Z") or re.search(r"[+-]\d\d:\d\d$", s):
             parsed = dt.datetime.fromisoformat(s.replace("Z", "+00:00"))
             return parsed.astimezone(_TASHKENT).replace(tzinfo=None)
-        for fmt in ("%Y-%m-%d %H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M",
-                    "%d.%m.%Y %H:%M:%S", "%d.%m.%Y %H:%M", "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %H:%M"):
+        formats = (
+            (r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}", "%Y-%m-%d %H:%M:%S"),
+            (r"\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}", "%Y-%m-%d %H:%M"),
+            (r"\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}:\d{2}", "%d.%m.%Y %H:%M:%S"),
+            (r"\d{2}\.\d{2}\.\d{4} \d{2}:\d{2}", "%d.%m.%Y %H:%M"),
+            (r"\d{2}/\d{2}/\d{4} \d{2}:\d{2}:\d{2}", "%m/%d/%Y %H:%M:%S"),
+            (r"\d{2}/\d{2}/\d{4} \d{2}:\d{2}", "%m/%d/%Y %H:%M"),
+        )
+        for pattern, fmt in formats:
+            if not re.fullmatch(pattern, s):
+                continue
+            # strptime accepts either a space or a T for the ISO forms.
+            candidate = s.replace("T", " ") if "%Y" in fmt else s
             try:
-                return dt.datetime.strptime(s, fmt)
+                return dt.datetime.strptime(candidate, fmt)
             except ValueError:
                 pass
     except (ValueError, OverflowError, OSError) as exc:
@@ -90,7 +101,14 @@ def parse_date(value) -> dt.date | None:
     if not isinstance(value, str):
         raise ValueError("invalid date")
     s = value.strip()
-    for fmt in ("%Y-%m-%d", "%d.%m.%Y", "%m/%d/%Y"):
+    formats = (
+        (r"\d{4}-\d{2}-\d{2}", "%Y-%m-%d"),
+        (r"\d{2}\.\d{2}\.\d{4}", "%d.%m.%Y"),
+        (r"\d{2}/\d{2}/\d{4}", "%m/%d/%Y"),
+    )
+    for pattern, fmt in formats:
+        if not re.fullmatch(pattern, s):
+            continue
         try:
             return dt.datetime.strptime(s, fmt).date()
         except ValueError:
